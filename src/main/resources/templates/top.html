@@ -12,6 +12,15 @@
 
 <div class="main-contents">
 
+    <!-- 日付絞り込み（追加） -->
+    <form action="/" method="get">
+        <label>From</label>
+        <input type="date" name="from" th:value="${from}">
+        <label>To</label>
+        <input type="date" name="to" th:value="${to}">
+        <button type="submit">絞り込み</button>
+    </form>
+
     <a href="/new">
         <button class="new-button" type="button">新規投稿</button>
     </a>
@@ -25,14 +34,40 @@
         <div class="text">
             投稿 : <span th:text="${content.content}"></span>
         </div>
+
         <a th:href="@{/edit/{id}(id=${content.id})}">
             <button type="button">編集</button>
         </a>
 
         <form th:action="@{/delete}" method="post">
-            <!-- 削除対象を特定するためのID -->
             <input type="hidden" name="id" th:value="${content.id}" />
             <button type="submit">削除</button>
+        </form>
+
+        <!-- コメント一覧（追加） -->
+        <div th:each="c : ${content.comments}">
+            <div class="text">
+                コメント : <span th:text="${c.content}"></span>
+
+                <a th:href="@{/comment/edit/{id}(id=${c.id})}">
+                    <button type="button">コメント編集</button>
+                </a>
+
+                <form th:action="@{/comment/delete}" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${c.id}">
+                    <button type="submit">コメント削除</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- コメント投稿（追加） -->
+        <form th:action="@{/comment/add}" method="post">
+            <input type="hidden" name="reportId" th:value="${content.id}">
+            <div class="text">
+                <label>コメント</label>
+                <textarea name="content" maxlength="200"></textarea>
+            </div>
+            <button type="submit">コメント投稿</button>
         </form>
 
     </div>
